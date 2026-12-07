@@ -10,6 +10,31 @@
   <meta name="apple-mobile-web-app-title" content="Lexicon">
   <meta name="description" content="Your personal word collection. Browse, practice, and add new words.">
   <title>Lexicon</title>
+  <style>
+    html, body { background: #F4EDE1; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #17130F; }
+  </style>
+  <script>
+    (function () {
+      var COLORS = { light: "#F4EDE1", dark: "#17130F" };
+      var pref = "auto";
+      try {
+        var q = new URLSearchParams(location.search).get("theme");
+        if (q === "light" || q === "dark" || q === "auto") pref = q;
+        else {
+          var data = JSON.parse(localStorage.getItem("lexicon.prefs") || "{}");
+          if (data && (data.theme === "light" || data.theme === "dark" || data.theme === "auto")) pref = data.theme;
+        }
+      } catch (e) {}
+      var dark = pref === "dark" || (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var resolved = dark ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.setAttribute("data-theme-pref", pref);
+      document.documentElement.style.colorScheme = resolved;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", COLORS[resolved]);
+    })();
+  </script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/favicon.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

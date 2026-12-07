@@ -12,6 +12,8 @@ Open the live app: https://naxe600-lab.github.io/lexicon/
 
 The app works offline after that first visit. Words you add, and your practice progress, stay on your phone.
 
+Use the sun or moon button at the top to switch Light, Dark, or Auto (which follows your phone).
+
 ## What's inside
 
 - A searchable word list

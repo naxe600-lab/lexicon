@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3EBE0">
+  <meta name="robots" content="noindex">
+  <title>Lexicon — Concept C, tiles</title>
+  <style>
+    html, body { background: #F3EBE0; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #12100E; }
+  </style>
+  <script>
+    (function () {
+      var COLORS = { light: "#F3EBE0", dark: "#12100E" };
+      var q = new URLSearchParams(location.search).get("theme");
+      var pref = (q === "dark" || q === "light") ? q : "auto";
+      var dark = pref === "dark" || (pref !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var resolved = dark ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.style.colorScheme = resolved;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", COLORS[resolved]);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../fonts.css">
+  <style>
+    :root {
+      --bg: #F3EBE0;
+      --card: #FFFBF4;
+      --ink: #2A2319;
+      --soft: #5C5348;
+      --faint: #8A8074;
+      --accent: #8F3F26;
+      --pine: #2F5D50;
+      --gold: #A9782C;
+      --line: #E4DAC8;
+      --nav: #FFFBF4;
+    }
+    html[data-theme="dark"] {
+      --bg: #12100E;
+      --card: #221C17;
+      --ink: #F3EBE0;
+      --soft: #C9BDB0;
+      --faint: #9A8E82;
+      --accent: #E08A68;
+      --pine: #8FCBB8;
+      --gold: #D4B06A;
+      --line: #3C342C;
+      --nav: #1A1612;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Nunito", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding-bottom: 88px;
+    }
+    header.hello { padding: 26px 22px 10px; }
+    header.hello p { margin: 0; color: var(--faint); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    header.hello h1 { margin: 4px 0 0; font-family: "Fraunces", Georgia, serif; font-size: 2rem; letter-spacing: -0.03em; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 18px 20px; }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tile.hero { grid-column: 1 / -1; min-height: 200px; background: #8F3F26; color: #F8EFE6; border: 0; }
+    html[data-theme="dark"] .tile.hero { background: #6B2F1C; color: #F8EFE6; }
+    .tile .label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; margin: 0 0 8px; }
+    .tile .word { font-family: "Fraunces", Georgia, serif; font-size: 2.2rem; margin: 0; letter-spacing: -0.03em; line-height: 1; }
+    .tile .def { margin: 10px 0 0; font-size: 0.98rem; line-height: 1.4; opacity: 0.92; }
+    .tile .title { font-weight: 800; font-size: 1.15rem; margin: auto 0 0; }
+    .tile .num { font-family: "Fraunces", Georgia, serif; font-size: 2rem; margin: 0; }
+    .tile.practice { background: #2F5D50; color: #EEF6F3; border: 0; }
+    html[data-theme="dark"] .tile.practice { background: #1E3F36; }
+    .tile.add { background: #C4A35A; color: #2A2319; border: 0; }
+    html[data-theme="dark"] .tile.add { background: #8C7035; color: #F8EFE6; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--nav);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px 16px;
+    }
+    .nav span { text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--faint); }
+    .nav span b { display: block; font-size: 1.2rem; font-weight: 400; line-height: 1.35; }
+    .nav span.on { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="hello">
+    <p>Your collection</p>
+    <h1>Good evening</h1>
+  </header>
+  <main class="grid" id="grid"></main>
+  <nav class="nav" aria-label="Main">
+    <span class="on"><b>⌂</b>Home</span>
+    <span><b>Aa</b>Words</span>
+    <span><b>✦</b>Practice</span>
+    <span><b>+</b>Add</span>
+  </nav>
+  <script src="../../words.js"></script>
+  <script>
+    const words = window.SEED_WORDS || [];
+    const featured = words.find((w) => w.id === "sonder") || words[0];
+    const grid = document.getElementById("grid");
+    const hero = document.createElement("section");
+    hero.className = "tile hero";
+    hero.innerHTML = "<p class=\"label\">Word of the day</p><h2 class=\"word\"></h2><p class=\"def\"></p>";
+    hero.querySelector(".word").textContent = featured ? featured.word : "";
+    hero.querySelector(".def").textContent = featured ? featured.definition : "";
+    grid.appendChild(hero);
+
+    function tile(cls, html) {
+      const el = document.createElement("section");
+      el.className = "tile " + cls;
+      el.innerHTML = html;
+      grid.appendChild(el);
+    }
+    tile("practice", "<p class=\"label\">Practice</p><p class=\"num\">5 due</p><p class=\"title\">Start a review</p>");
+    tile("", "<p class=\"label\">Browse</p><p class=\"num\">" + words.length + "</p><p class=\"title\">All your words</p>");
+    tile("add", "<p class=\"label\">Add</p><p class=\"title\">Save a new word</p>");
+    tile("", "<p class=\"label\">A favorite</p><p class=\"title\" style=\"font-family:Fraunces,Georgia,serif;font-size:1.4rem;font-weight:700\">" + ((words.find((w) => w.id === "trouvaille") || {}).word || "trouvaille") + "</p>");
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4EDE1">
+  <meta name="robots" content="noindex">
+  <title>Lexicon — Concept A, card deck</title>
+  <style>
+    html, body { background: #F4EDE1; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #17130F; }
+  </style>
+  <script>
+    (function () {
+      var COLORS = { light: "#F4EDE1", dark: "#17130F" };
+      var q = new URLSearchParams(location.search).get("theme");
+      var pref = (q === "dark" || q === "light") ? q : "auto";
+      var dark = pref === "dark" || (pref !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var resolved = dark ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.style.colorScheme = resolved;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", COLORS[resolved]);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../fonts.css">
+  <style>
+    :root {
+      --bg: #EFE4D4;
+      --card: #FFFBF4;
+      --ink: #2A2319;
+      --soft: #5C5348;
+      --faint: #8A8074;
+      --accent: #8F3F26;
+      --gold: #C4A35A;
+      --line: #E4DAC8;
+      --shadow: 0 18px 40px rgba(42, 35, 25, 0.16);
+    }
+    html[data-theme="dark"] {
+      --bg: #17130F;
+      --card: #252019;
+      --ink: #F3EBE0;
+      --soft: #C9BDB0;
+      --faint: #9A8E82;
+      --accent: #E08A68;
+      --gold: #D4B06A;
+      --line: #3C342C;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "Nunito", system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(196,163,90,0.18), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 22px 24px 8px;
+    }
+    .bar .brand {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.15rem;
+    }
+    .bar .count, .tag { color: var(--faint); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .deck {
+      flex: 1;
+      position: relative;
+      margin: 8px 22px 0;
+      min-height: 0;
+    }
+    .card {
+      position: absolute;
+      left: 0; right: 0; top: 0; bottom: 28px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 32px 26px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.back-2 { transform: translateY(26px) scale(0.90); opacity: 1; }
+    .card.back-1 { transform: translateY(13px) scale(0.95); opacity: 1; }
+    .card.front { transform: none; }
+    .kicker { color: var(--accent); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 18px; }
+    .word { font-family: "Fraunces", Georgia, serif; font-size: 3rem; line-height: 0.95; letter-spacing: -0.04em; margin: 0 0 10px; }
+    .pron { color: var(--soft); margin: 0 0 16px; }
+    .pill { display: inline-block; background: rgba(143,63,38,0.12); color: var(--accent); border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; font-weight: 700; }
+    html[data-theme="dark"] .pill { background: rgba(224,138,104,0.16); }
+    .def { font-size: 1.15rem; margin: 22px 0 0; line-height: 1.45; }
+    .ex { margin-top: auto; font-style: italic; color: var(--soft); border-left: 3px solid var(--gold); padding: 0 0 0 14px; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 22px 22px 28px;
+    }
+    .actions button {
+      font: inherit;
+      font-weight: 700;
+      border: 0;
+      border-radius: 16px;
+      min-height: 54px;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .actions .know { background: var(--accent); color: #fff; border-color: transparent; }
+    .hint { text-align: center; color: var(--faint); font-size: 0.82rem; padding-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="bar"><div class="brand">Lexicon</div><div class="count">8 / 24</div></div>
+  <div class="deck" id="deck"></div>
+  <div class="actions">
+    <button type="button">Skip</button>
+    <button type="button" class="know">I know this</button>
+  </div>
+  <p class="hint">Swipe the card, or use the buttons</p>
+  <script src="../../words.js"></script>
+  <script>
+    const words = (window.SEED_WORDS || []).slice();
+    const featured = words.find((w) => w.id === "petrichor") || words[0];
+    const behind = [
+      words.find((w) => w.id === "sonder"),
+      words.find((w) => w.id === "apricity")
+    ].filter(Boolean);
+    const deck = document.getElementById("deck");
+    function card(word, cls) {
+      const el = document.createElement("article");
+      el.className = "card " + cls;
+      if (cls !== "front") {
+        el.innerHTML = "<p class=\"word\">" + word.word + "</p>";
+        return el;
+      }
+      el.innerHTML =
+        "<p class=\"kicker\">Word of the day</p>" +
+        "<h1 class=\"word\"></h1>" +
+        "<p class=\"pron\"></p>" +
+        "<div><span class=\"pill\"></span></div>" +
+        "<p class=\"def\"></p>" +
+        "<p class=\"ex\"></p>";
+      el.querySelector(".word").textContent = word.word;
+      el.querySelector(".pron").textContent = word.pronunciation || "";
+      el.querySelector(".pill").textContent = word.partOfSpeech || "";
+      el.querySelector(".def").textContent = word.definition || "";
+      el.querySelector(".ex").textContent = word.example ? "“" + word.example + "”" : "";
+      return el;
+    }
+    if (behind[1]) deck.appendChild(card(behind[1], "back-2"));
+    if (behind[0]) deck.appendChild(card(behind[0], "back-1"));
+    if (featured) deck.appendChild(card(featured, "front"));
+  </script>
+</body>
+</html>

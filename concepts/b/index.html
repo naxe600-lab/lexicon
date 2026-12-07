@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F1E6">
+  <meta name="robots" content="noindex">
+  <title>Lexicon — Concept B, magazine</title>
+  <style>
+    html, body { background: #F7F1E6; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #14110E; }
+  </style>
+  <script>
+    (function () {
+      var COLORS = { light: "#F7F1E6", dark: "#14110E" };
+      var q = new URLSearchParams(location.search).get("theme");
+      var pref = (q === "dark" || q === "light") ? q : "auto";
+      var dark = pref === "dark" || (pref !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var resolved = dark ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.style.colorScheme = resolved;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", COLORS[resolved]);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../fonts.css">
+  <style>
+    :root {
+      --paper: #F7F1E6;
+      --ink: #1F1A14;
+      --soft: #5A5147;
+      --rule: #C4A35A;
+      --muted: #8A8074;
+      --chip: #EFE6D6;
+    }
+    html[data-theme="dark"] {
+      --paper: #14110E;
+      --ink: #F4EDE1;
+      --soft: #C9BDB0;
+      --rule: #D4B06A;
+      --muted: #9A8E82;
+      --chip: #221C17;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Nunito", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100dvh;
+    }
+    .issue {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 28px 22px 48px;
+    }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 8px 0 10px;
+    }
+    .masthead h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.35rem;
+      margin: 0;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .masthead .date { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); font-weight: 700; }
+    .hero { padding: 28px 0 8px; }
+    .kicker { margin: 0 0 10px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rule); }
+    .word {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 4.1rem;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      margin: 0 0 14px;
+      font-weight: 700;
+    }
+    .pron { margin: 0 0 18px; font-style: italic; color: var(--soft); font-size: 1.15rem; }
+    .dek {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 22px;
+    }
+    .etymology { margin: 0; color: var(--soft); line-height: 1.55; }
+    .example {
+      margin: 22px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--rule);
+      font-style: italic;
+    }
+    h2.section {
+      margin: 36px 0 12px;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .toc { list-style: none; margin: 0; padding: 0; }
+    .toc li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    }
+    .toc .w { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.15rem; }
+    .toc .d { color: var(--soft); font-size: 0.9rem; text-align: right; max-width: 58%; }
+  </style>
+</head>
+<body>
+  <article class="issue">
+    <header class="masthead">
+      <h1>Lexicon</h1>
+      <div class="date">Monday, December 7</div>
+    </header>
+    <section class="hero" id="hero"></section>
+    <h2 class="section">Also in the collection</h2>
+    <ul class="toc" id="toc"></ul>
+  </article>
+  <script src="../../words.js"></script>
+  <script>
+    const words = window.SEED_WORDS || [];
+    const featured = words.find((w) => w.id === "apricity") || words[0];
+    const hero = document.getElementById("hero");
+    if (featured) {
+      hero.innerHTML =
+        "<p class=\"kicker\">Word of the day</p>" +
+        "<h2 class=\"word\"></h2>" +
+        "<p class=\"pron\"></p>" +
+        "<p class=\"dek\"></p>" +
+        "<p class=\"etymology\"></p>" +
+        "<p class=\"example\"></p>";
+      hero.querySelector(".word").textContent = featured.word;
+      hero.querySelector(".pron").textContent = (featured.pronunciation || "") + (featured.partOfSpeech ? "  ·  " + featured.partOfSpeech : "");
+      hero.querySelector(".dek").textContent = featured.definition || "";
+      hero.querySelector(".etymology").textContent = featured.etymology || "";
+      hero.querySelector(".example").textContent = featured.example ? "“" + featured.example + "”" : "";
+    }
+    const others = ["petrichor", "sonder", "trouvaille", "susurrus", "liminal", "quondam"]
+      .map((id) => words.find((w) => w.id === id))
+      .filter(Boolean);
+    const toc = document.getElementById("toc");
+    others.forEach((w) => {
+      const li = document.createElement("li");
+      const a = document.createElement("span");
+      a.className = "w";
+      a.textContent = w.word;
+      const d = document.createElement("span");
+      d.className = "d";
+      d.textContent = w.definition;
+      li.appendChild(a);
+      li.appendChild(d);
+      toc.appendChild(li);
+    });
+  </script>
+</body>
+</html>

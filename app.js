@@ -10,6 +10,8 @@
   let deferredPrompt = null;
   let toastTimer = null;
   let practice = null;
+  let themeMenuOpen = false;
+  const THEME_COLORS = { light: "#F4EDE1", dark: "#17130F" };
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -85,6 +87,45 @@
 
   function savePrefs(next) {
     saveJson(STORAGE_PREFS, Object.assign(prefs(), next));
+  }
+
+  function themePref() {
+    try {
+      const q = new URLSearchParams(location.search).get("theme");
+      if (q === "light" || q === "dark" || q === "auto") return q;
+    } catch (err) {}
+    const t = prefs().theme;
+    return t === "light" || t === "dark" || t === "auto" ? t : "auto";
+  }
+
+  function resolvedTheme(pref) {
+    const p = pref || themePref();
+    if (p === "dark") return "dark";
+    if (p === "light") return "light";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function applyTheme(pref) {
+    if (pref === "light" || pref === "dark" || pref === "auto") {
+      savePrefs({ theme: pref });
+    }
+    const p = themePref();
+    const resolved = resolvedTheme(p);
+    document.documentElement.setAttribute("data-theme", resolved);
+    document.documentElement.setAttribute("data-theme-pref", p);
+    document.documentElement.style.colorScheme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLORS[resolved]);
+  }
+
+  function themeIcon(kind) {
+    if (kind === "sun") {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.6 4.6l1.1 1.1M18.3 18.3l1.1 1.1M3 12h1.6M19.4 12H21M4.6 19.4l1.1-1.1M18.3 5.7l1.1-1.1"/></svg>';
+    }
+    if (kind === "auto") {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.2 3.1a8.6 8.6 0 1 0 5.7 15.3A8.6 8.6 0 0 1 15.2 3.1z"/></svg>';
   }
 
   function todayKey() {
@@ -170,11 +211,33 @@
   }
 
   function topbar(title, sub, back) {
+    const pref = themePref();
+    const resolved = resolvedTheme(pref);
+    const icon = resolved === "dark" ? themeIcon("moon") : themeIcon("sun");
+    const label = pref === "auto" ? "Theme, currently auto" : (resolved === "dark" ? "Theme, currently dark" : "Theme, currently light");
+    const choices = [
+      ["light", "sun", "Light", "Always use light"],
+      ["dark", "moon", "Dark", "Always use night mode"],
+      ["auto", "auto", "Auto", "Follow the phone"]
+    ];
+    const menu = choices.map(function (item) {
+      const on = pref === item[0] ? " is-on" : "";
+      return (
+        '<button class="' + on.trim() + '" data-act="set-theme" data-theme="' + item[0] + '" role="menuitemradio" aria-checked="' + (pref === item[0] ? "true" : "false") + '">' +
+        '<span class="choice-icon">' + themeIcon(item[1]) + "</span>" +
+        "<span>" + item[2] + '<span class="choice-sub">' + item[3] + "</span></span></button>"
+      );
+    }).join("");
     return (
       '<header class="topbar">' +
       (back ? '<button class="back-btn" data-act="back" aria-label="Back">←</button>' : "") +
       '<div class="topbar-text"><h1>' + escapeHtml(title) + "</h1>" +
       (sub ? '<p class="sub">' + escapeHtml(sub) + "</p>" : "") +
+      "</div>" +
+      '<div class="theme-wrap">' +
+      '<button class="icon-btn theme-btn" data-act="theme-menu" aria-label="' + label + '" aria-expanded="' + (themeMenuOpen ? "true" : "false") + '" aria-haspopup="true">' +
+      icon + "</button>" +
+      (themeMenuOpen ? '<div class="theme-menu" role="menu" aria-label="Theme">' + menu + "</div>" : "") +
       "</div></header>"
     );
   }
@@ -546,10 +609,25 @@
   }
 
   function handleClick(event) {
+    if (themeMenuOpen && !event.target.closest(".theme-wrap")) {
+      themeMenuOpen = false;
+      const menu = document.querySelector(".theme-menu");
+      const tbtn = document.querySelector(".theme-btn");
+      if (menu) menu.remove();
+      if (tbtn) tbtn.setAttribute("aria-expanded", "false");
+    }
     const btn = event.target.closest("[data-act]");
     if (!btn) return;
     const act = btn.getAttribute("data-act");
-    if (act === "back") {
+    if (act === "theme-menu") {
+      themeMenuOpen = !themeMenuOpen;
+      render();
+    } else if (act === "set-theme") {
+      applyTheme(btn.getAttribute("data-theme"));
+      themeMenuOpen = false;
+      toast(themePref() === "auto" ? "Theme will follow your phone." : (resolvedTheme() === "dark" ? "Night mode is on." : "Light mode is on."));
+      render();
+    } else if (act === "back") {
       if (history.length > 1) history.back();
       else go("/");
     } else if (act === "hide-install") {
@@ -650,6 +728,17 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+
+  applyTheme();
+  const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+  if (colorScheme.addEventListener) {
+    colorScheme.addEventListener("change", function () {
+      if (themePref() === "auto") {
+        applyTheme();
+        render();
+      }
     });
   }
 
