@@ -1,0 +1,267 @@
+/* Seed words collected in Lexicon, November 24, 2026. */
+window.SEED_WORDS = [
+  {
+    "id": "preposterous",
+    "word": "preposterous",
+    "pronunciation": "prih-POS-ter-us",
+    "partOfSpeech": "adjective",
+    "definition": "Utterly absurd or contrary to reason.",
+    "etymology": "From Latin praeposterus, “reversed,” from prae “before” + posterus “coming after.” The idea is putting the cart before the horse.",
+    "example": "The idea that we could finish in an hour was preposterous.",
+    "notes": "Part of the first set: fancy ways to call a situation ridiculous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "risible",
+    "word": "risible",
+    "pronunciation": "RIZ-uh-bul",
+    "partOfSpeech": "adjective",
+    "definition": "Literally laughable; used ironically, it implies something so silly it's almost offensive.",
+    "etymology": "From Late Latin risibilis, “laughable,” from Latin ridere, “to laugh.”",
+    "example": "The excuse he offered was almost risible.",
+    "notes": "Part of the first set: fancy ways to call a situation ridiculous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "egregious",
+    "word": "egregious",
+    "pronunciation": "ih-GREE-jus",
+    "partOfSpeech": "adjective",
+    "definition": "Outstandingly bad in a way that stands out.",
+    "etymology": "From Latin ex grege, “out of the flock.” It first meant “distinguished,” then soured into “standing out for being bad.”",
+    "example": "That was an egregious error in the report.",
+    "notes": "Part of the first set: fancy ways to call a situation ridiculous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "farcical",
+    "word": "farcical",
+    "pronunciation": "FAR-sih-kul",
+    "partOfSpeech": "adjective",
+    "definition": "Ridiculous in the way a farce is: built on improbable, over-the-top situations.",
+    "etymology": "From farce, a comic drama built on improbable situations. Farce itself comes from Old French farce, “stuffing,” later a comic interlude stuffed into a play.",
+    "example": "The meeting descended into a farcical argument about the coffee pot.",
+    "notes": "Part of the first set: fancy ways to call a situation ridiculous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "inanity",
+    "word": "inanity",
+    "pronunciation": "ih-NAN-ih-tee",
+    "partOfSpeech": "noun",
+    "definition": "Emptiness or silliness of thought.",
+    "etymology": "From Latin inanis, “empty, vain.”",
+    "example": "The speech was an hour of polished inanity.",
+    "notes": "Pairs naturally with vacuous for a person or idea that is mind-numbingly empty.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "asinine",
+    "word": "asinine",
+    "pronunciation": "ASS-ih-nine",
+    "partOfSpeech": "adjective",
+    "definition": "Foolish in a braying, dim-witted way.",
+    "etymology": "From Latin asininus, from asinus, “donkey.”",
+    "example": "It was an asinine thing to say in front of the kids.",
+    "notes": "Part of the first set: fancy ways to call a situation ridiculous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "vacuous",
+    "word": "vacuous",
+    "pronunciation": "VAK-yoo-us",
+    "partOfSpeech": "adjective",
+    "definition": "Empty, lacking thought or substance, hollow.",
+    "etymology": "From Latin vacuus, “empty,” the same root as vacuum and vacant.",
+    "example": "He gave a vacuous smile and changed the subject.",
+    "notes": "Pairs naturally with inanity (ih-NAN-ih-tee) to describe a person or idea that is mind-numbingly empty.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "petrichor",
+    "word": "petrichor",
+    "pronunciation": "PET-rih-kor",
+    "partOfSpeech": "noun",
+    "definition": "The earthy smell after rain falls on dry ground.",
+    "etymology": "Coined in 1964 by Australian scientists Isabel Bear and Richard Thomas, from Greek petra “stone” + ichor, the ethereal fluid in the veins of the gods.",
+    "example": "The first storm of August filled the yard with petrichor.",
+    "notes": "A noun for a scent, often in nature writing.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "sonder",
+    "word": "sonder",
+    "pronunciation": "SON-der",
+    "partOfSpeech": "noun",
+    "definition": "The sudden realization that every passerby lives a life as vivid and complex as your own.",
+    "etymology": "A modern coinage by John Koenig for The Dictionary of Obscure Sorrows (2012), probably echoing German sonder- “special” and French sonder “to probe.”",
+    "example": "Watching the lit windows of the train, she felt a wave of sonder.",
+    "notes": "Not in most standard dictionaries, so it reads as poetic or internet-literary.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "liminal",
+    "word": "liminal",
+    "pronunciation": "LIM-ih-nul",
+    "partOfSpeech": "adjective",
+    "definition": "At a threshold; in between two states, places, or stages.",
+    "etymology": "From Latin limen, liminis “threshold.” Popularized in anthropology by Arnold van Gennep and Victor Turner for rites of passage.",
+    "example": "The empty school hallway at dusk felt liminal, as if the day hadn't quite ended.",
+    "notes": "Common for transitional spaces and times, such as airports, 3 a.m., or the week between holidays.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "trouvaille",
+    "word": "trouvaille",
+    "pronunciation": "troo-VYE",
+    "partOfSpeech": "noun",
+    "definition": "A lucky find; a windfall or delightful discovery.",
+    "etymology": "French, from trouver “to find.”",
+    "example": "The first edition was a real trouvaille.",
+    "notes": "A borrowed noun, mostly literary, for a found object, a perfect phrase, or a flea-market gem.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "bereft",
+    "word": "bereft",
+    "pronunciation": "bih-REFT",
+    "partOfSpeech": "adjective",
+    "definition": "Deprived of something, or sorrowful from a loss.",
+    "etymology": "Past participle of bereave, from Old English bereafian “to rob, take away.”",
+    "example": "After the move she felt briefly bereft of her old routine.",
+    "notes": "“Bereft of hope” (lacking) or simply “she was bereft” (grief-stricken). Stronger and more mournful than “without.”",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "susurrus",
+    "word": "susurrus",
+    "pronunciation": "soo-SUR-us",
+    "partOfSpeech": "noun",
+    "definition": "A soft whispering or rustling sound.",
+    "etymology": "Latin susurrus “a whisper, murmur,” an imitative word.",
+    "example": "A susurrus of leaves filled the yard after the rain.",
+    "notes": "Mostly literary, for wind in leaves, a murmuring crowd, or distant water. Adjective form: susurrous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "shindig",
+    "word": "shindig",
+    "pronunciation": "SHIN-dig",
+    "partOfSpeech": "noun",
+    "definition": "A lively party or celebration.",
+    "etymology": "19th-century American, likely from shindy “a row or spree,” and possibly a joking “a dig in the shin” from rowdy dancing.",
+    "example": "They're throwing a shindig for her retirement.",
+    "notes": "Informal and cheerful.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "quondam",
+    "word": "quondam",
+    "pronunciation": "KWON-dum",
+    "partOfSpeech": "adjective",
+    "definition": "Former; that once was.",
+    "etymology": "Latin quondam “formerly, at one time.”",
+    "example": "My quondam roommate is now a senator.",
+    "notes": "An adjective that goes before the noun, often wry or formal.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "condign",
+    "word": "condign",
+    "pronunciation": "kun-DINE",
+    "partOfSpeech": "adjective",
+    "definition": "Fitting and deserved, used especially of punishment.",
+    "etymology": "Latin condignus “very worthy,” from con- (intensive) + dignus “worthy.”",
+    "example": "The referee's call felt like condign punishment for the foul.",
+    "notes": "Almost always “condign punishment.” It means appropriate, not harsh, though people sometimes misuse it as “severe.”",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "cockamamie",
+    "word": "cockamamie",
+    "pronunciation": "KOK-uh-MAY-mee",
+    "partOfSpeech": "adjective",
+    "definition": "Ridiculous, implausible, harebrained.",
+    "etymology": "Early 20th-century American, likely an alteration of decalcomania (decals children played with), which drifted to mean “worthless” and then “absurd.”",
+    "example": "That's a cockamamie scheme if I ever heard one.",
+    "notes": "Informal, usually “a cockamamie idea / scheme / story.” A good fit with the “ridiculous” set.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "upbraid",
+    "word": "upbraid",
+    "pronunciation": "up-BRAYD",
+    "partOfSpeech": "verb",
+    "definition": "To scold or reproach sharply.",
+    "etymology": "Old English upbregdan “to reproach,” from up + bregdan “to move quickly, twist” (the root of braid).",
+    "example": "She upbraided him for missing the deadline.",
+    "notes": "A transitive verb, a bit formal.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "hobbyhorse",
+    "word": "hobbyhorse",
+    "pronunciation": "HOB-ee-hors",
+    "partOfSpeech": "noun",
+    "definition": "A favorite topic someone keeps returning to; a pet obsession. It's also a child's stick-horse toy.",
+    "etymology": "Hobby was a small horse (Middle English hobyn). The toy horse lent its name to a pastime pursued for fun, which is also where “hobby” comes from.",
+    "example": "Don't get him started on parking rules; it's his hobbyhorse.",
+    "notes": "“Riding one's hobbyhorse” means harping on it.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "sibilant",
+    "word": "sibilant",
+    "pronunciation": "SIB-ih-lunt",
+    "partOfSpeech": "adjective",
+    "definition": "Making a hissing sound; in phonetics, a sound like s, z, sh, or zh.",
+    "etymology": "Latin sibilare “to hiss, whistle.”",
+    "example": "Her sibilant whisper carried across the room.",
+    "notes": "Can also be used as a noun: “the line is thick with sibilants.”",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "valourous",
+    "word": "valourous",
+    "pronunciation": "VAL-er-us",
+    "partOfSpeech": "adjective",
+    "definition": "Brave, courageous, especially in battle.",
+    "etymology": "From valour/valor, Old French valour, from Latin valere “to be strong.”",
+    "example": "A valorous defense of the bridge.",
+    "notes": "The standard spelling, in both US and UK English, is valorous. The noun is valour in British spelling, but the adjective usually drops the u, so “valourous” counts as a variant or misspelling. Elevated or epic in tone.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "impertinent",
+    "word": "impertinent",
+    "pronunciation": "im-PUR-tih-nunt",
+    "partOfSpeech": "adjective",
+    "definition": "Rude and disrespectful, especially toward someone of higher standing; also, in an older sense, irrelevant.",
+    "etymology": "Late Latin impertinens “not pertaining,” from in- “not” + pertinere “to belong.” The “irrelevant” sense came first; “cheeky” grew out of the idea of meddling in what doesn't concern you.",
+    "example": "That was an impertinent question.",
+    "notes": "Sharper than cheeky, and has a whiff of class or authority.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "tremulous",
+    "word": "tremulous",
+    "pronunciation": "TREM-yuh-lus",
+    "partOfSpeech": "adjective",
+    "definition": "Trembling or quivering, often from nervousness, weakness, or emotion.",
+    "etymology": "Latin tremulus, from tremere “to tremble.”",
+    "example": "She offered a tremulous smile.",
+    "notes": "Voices, hands, light, and hopes can all be tremulous.",
+    "added": "2026-11-24"
+  },
+  {
+    "id": "apricity",
+    "word": "apricity",
+    "pronunciation": "uh-PRISS-ih-tee",
+    "partOfSpeech": "noun",
+    "definition": "The warmth of the sun on a cold winter's day.",
+    "etymology": "Latin apricitas “sunniness,” from apricus “sunny, exposed to the sun.” Recorded in English since the 1620s and now very rare.",
+    "example": "We sat on the porch in the January apricity.",
+    "notes": "A delightful revival word, though few people will know it.",
+    "added": "2026-11-24"
+  }
+];
