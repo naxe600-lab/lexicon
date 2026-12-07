@@ -146,14 +146,101 @@
       '<div class="toc">' +
       words
         .map(function (word) {
+          const href = "#/words/" + encodeURIComponent(word.id);
           return (
-            '<a class="toc-row" href="#/words/' + encodeURIComponent(word.id) + '">' +
-            '<span class="w">' + escapeHtml(word.word) + "</span>" +
-            '<span class="d">' + escapeHtml(word.definition || "") + "</span></a>"
+            '<div class="toc-row">' +
+            '<span class="toc-word"><a class="w" href="' + href + '">' + escapeHtml(word.word) + "</a>" +
+            speakButton(word.word) +
+            "</span>" +
+            '<a class="d" href="' + href + '">' + escapeHtml(word.definition || "") + "</a></div>"
           );
         })
         .join("") +
       "</div>"
+    );
+  }
+
+
+  function speechSupported() {
+    return "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
+  }
+
+  let cachedVoice = null;
+  let speakTimer = null;
+  let longPressTimer = null;
+  let longPressFired = false;
+
+  function pickVoice() {
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return cachedVoice;
+    const english = voices.filter(function (voice) {
+      return /^en(-|_|$)/i.test(voice.lang) || /English/i.test(voice.name);
+    });
+    const pool = english.length ? english : voices;
+    const score = function (voice) {
+      const name = voice.name || "";
+      const lang = voice.lang || "";
+      let n = 0;
+      if (/en-US/i.test(lang)) n += 8;
+      else if (/^en/i.test(lang)) n += 4;
+      if (/Google/i.test(name)) n += 6;
+      if (/Samsung/i.test(name)) n += 6;
+      if (/(Natural|Enhanced|Premium|Neural|WaveNet|Studio)/i.test(name)) n += 3;
+      if (/compact|compact/i.test(name)) n -= 2;
+      return n;
+    };
+    pool.sort(function (a, b) { return score(b) - score(a); });
+    cachedVoice = pool[0] || null;
+    return cachedVoice;
+  }
+
+  function refreshVoice() {
+    pickVoice();
+  }
+
+  function initSpeech() {
+    if (!speechSupported()) {
+      document.documentElement.setAttribute("data-speech", "off");
+      return;
+    }
+    document.documentElement.setAttribute("data-speech", "on");
+    refreshVoice();
+    if (window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener("voiceschanged", refreshVoice);
+    } else {
+      window.speechSynthesis.onvoiceschanged = refreshVoice;
+    }
+  }
+
+  function speakText(text) {
+    if (!speechSupported() || !text) return;
+    const utter = new SpeechSynthesisUtterance(String(text).trim());
+    if (!utter.text) return;
+    utter.lang = "en-US";
+    utter.rate = 0.88;
+    utter.pitch = 1;
+    const voice = pickVoice();
+    if (voice) {
+      utter.voice = voice;
+      if (voice.lang) utter.lang = voice.lang;
+    }
+    window.speechSynthesis.cancel();
+    clearTimeout(speakTimer);
+    speakTimer = setTimeout(function () {
+      window.speechSynthesis.speak(utter);
+    }, 60);
+  }
+
+  function speakIcon() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 9.6v4.8c0 .6.5 1.1 1.1 1.1h2.5L12.8 20V4L7.4 8.5H4.9c-.6 0-1.1.5-1.1 1.1z"/><path d="M16 9.2a3.2 3.2 0 0 1 0 5.6"/><path d="M18.2 7a6 6 0 0 1 0 10"/></svg>';
+  }
+
+  function speakButton(word, meaning) {
+    if (!speechSupported() || !word) return "";
+    return (
+      '<button type="button" class="speak-btn" data-act="speak" data-say="' + escapeHtml(word) + '"' +
+      (meaning ? ' data-meaning="' + escapeHtml(word + ". " + meaning) + '"' : "") +
+      ' aria-label="Hear ' + escapeHtml(word) + '">' + speakIcon() + "</button>"
     );
   }
 
@@ -317,14 +404,17 @@
       ? [daily.pronunciation, daily.partOfSpeech].filter(Boolean).join("  ·  ")
       : "";
     const dailyHero = daily
-      ? '<a class="hero" href="#/words/' + encodeURIComponent(daily.id) + '">' +
+      ? '<article class="hero">' +
         '<p class="kicker">Word of the day</p>' +
-        '<h2 class="word">' + escapeHtml(daily.word) + "</h2>" +
+        '<div class="word-line"><h2 class="word"><a href="#/words/' + encodeURIComponent(daily.id) + '">' + escapeHtml(daily.word) + "</a></h2>" +
+        speakButton(daily.word, daily.definition) +
+        "</div>" +
+        '<a class="hero-body" href="#/words/' + encodeURIComponent(daily.id) + '">' +
         (pronLine ? '<p class="pron">' + escapeHtml(pronLine) + "</p>" : "") +
         (daily.definition ? '<p class="dek">' + escapeHtml(daily.definition) + "</p>" : "") +
         (daily.etymology ? '<p class="etymology">' + escapeHtml(daily.etymology) + "</p>" : "") +
         (daily.example ? '<p class="example">“' + escapeHtml(daily.example) + "”</p>" : "") +
-        "</a>"
+        "</a></article>"
       : "";
 
     const practiceCopy = due
@@ -394,8 +484,15 @@
       topbar("Word", "", true) +
       '<main class="page">' +
       '<p class="kicker">' + (userAdded ? "Added by you" : "From the collection") + "</p>" +
-      '<h2 class="detail-word">' + escapeHtml(word.word) + "</h2>" +
+      '<div class="word-line"><h2 class="detail-word">' + escapeHtml(word.word) + "</h2>" +
+      speakButton(word.word, word.definition) +
+      "</div>" +
       (pronLine ? '<p class="pron">' + escapeHtml(pronLine) + "</p>" : "") +
+      (speechSupported() && word.definition
+        ? '<button type="button" class="speak-meaning" data-act="speak-meaning" data-say="' +
+          escapeHtml(word.word + ". " + word.definition) +
+          '">Hear the meaning</button>'
+        : "") +
       (word.definition ? '<p class="dek">' + escapeHtml(word.definition) + "</p>" : "") +
       (word.etymology ? '<p class="etymology">' + escapeHtml(word.etymology) + "</p>" : "") +
       (word.example ? '<p class="example">“' + escapeHtml(word.example) + "”</p>" : "") +
@@ -481,8 +578,10 @@
       topbar("Practice", "") +
       '<main class="page flash-wrap">' +
       '<p class="progress-line">' + seen + " of " + total + (remaining ? " · " + remaining + " left" : "") + "</p>" +
-      '<button class="flash-card" data-act="flip" aria-label="Flip card">' +
-      '<p class="flash-word">' + escapeHtml(word.word) + "</p>" +
+      '<div class="flash-card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">' +
+      '<div class="word-line"><p class="flash-word">' + escapeHtml(word.word) + "</p>" +
+      speakButton(word.word, word.definition) +
+      "</div>" +
       ((word.pronunciation || word.partOfSpeech)
         ? '<p class="pron">' + escapeHtml([word.pronunciation, word.partOfSpeech].filter(Boolean).join("  ·  ")) + "</p>"
         : "") +
@@ -490,7 +589,7 @@
         ? '<p class="meaning dek">' + escapeHtml(word.definition || "") + "</p>" +
           (word.example ? '<p class="example">“' + escapeHtml(word.example) + "”</p>" : "")
         : '<p class="tap-hint">Tap to see the meaning</p>') +
-      "</button>" +
+      "</div>" +
       (practice.flipped
         ? '<div class="btn-row"><button class="btn btn-again" data-act="again">Again</button>' +
           '<button class="btn btn-pine" data-act="got-it">Got it</button></div>'
@@ -637,6 +736,17 @@
     const btn = event.target.closest("[data-act]");
     if (!btn) return;
     const act = btn.getAttribute("data-act");
+    if (act === "speak" || act === "speak-meaning") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (act === "speak" && longPressFired) {
+        longPressFired = false;
+        return;
+      }
+      const text = btn.getAttribute("data-say") || "";
+      speakText(text);
+      return;
+    }
     if (act === "theme-menu") {
       themeMenuOpen = !themeMenuOpen;
       render();
@@ -723,7 +833,13 @@
     else if (r.name === "add") renderAdd(r.id);
   }
 
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", function () {
+    if (speechSupported()) {
+      clearTimeout(speakTimer);
+      window.speechSynthesis.cancel();
+    }
+    render();
+  });
   document.addEventListener("click", handleClick);
   document.addEventListener("change", function (event) {
     if (event.target && event.target.id === "import-file" && event.target.files && event.target.files[0]) {
@@ -749,6 +865,7 @@
     });
   }
 
+  initSpeech();
   applyTheme();
   const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
   if (colorScheme.addEventListener) {
@@ -759,6 +876,26 @@
       }
     });
   }
+
+  document.addEventListener("pointerdown", function (event) {
+    const btn = event.target.closest("[data-act='speak'][data-meaning]");
+    if (!btn) return;
+    longPressFired = false;
+    clearTimeout(longPressTimer);
+    longPressTimer = setTimeout(function () {
+      longPressFired = true;
+      speakText(btn.getAttribute("data-meaning"));
+    }, 550);
+  });
+  function clearLongPress() {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+  document.addEventListener("pointerup", clearLongPress);
+  document.addEventListener("pointercancel", clearLongPress);
+  document.addEventListener("contextmenu", function (event) {
+    if (event.target.closest(".speak-btn")) event.preventDefault();
+  });
 
   render();
 })();
