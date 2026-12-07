@@ -11,7 +11,7 @@
   let toastTimer = null;
   let practice = null;
   let themeMenuOpen = false;
-  const THEME_COLORS = { light: "#F4EDE1", dark: "#17130F" };
+  const THEME_COLORS = { light: "#F7F1E6", dark: "#14110E" };
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -136,6 +136,27 @@
     return y + "-" + m + "-" + d;
   }
 
+  function displayDate() {
+    return new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  }
+
+  function tocRows(words) {
+    if (!words.length) return "";
+    return (
+      '<div class="toc">' +
+      words
+        .map(function (word) {
+          return (
+            '<a class="toc-row" href="#/words/' + encodeURIComponent(word.id) + '">' +
+            '<span class="w">' + escapeHtml(word.word) + "</span>" +
+            '<span class="d">' + escapeHtml(word.definition || "") + "</span></a>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+
   function wordOfTheDay(words) {
     if (!words.length) return null;
     const key = todayKey();
@@ -210,7 +231,7 @@
     }, 2400);
   }
 
-  function topbar(title, sub, back) {
+  function topbar(title, sub, back, isHome) {
     const pref = themePref();
     const resolved = resolvedTheme(pref);
     const icon = resolved === "dark" ? themeIcon("moon") : themeIcon("sun");
@@ -229,16 +250,18 @@
       );
     }).join("");
     return (
-      '<header class="topbar">' +
+      '<header class="masthead">' +
       (back ? '<button class="back-btn" data-act="back" aria-label="Back">←</button>' : "") +
       '<div class="topbar-text"><h1>' + escapeHtml(title) + "</h1>" +
-      (sub ? '<p class="sub">' + escapeHtml(sub) + "</p>" : "") +
+      (!isHome && sub ? '<p class="sub">' + escapeHtml(sub) + "</p>" : "") +
       "</div>" +
+      '<div class="masthead-right">' +
+      (isHome ? '<p class="masthead-date">' + escapeHtml(displayDate()) + "</p>" : "") +
       '<div class="theme-wrap">' +
       '<button class="icon-btn theme-btn" data-act="theme-menu" aria-label="' + label + '" aria-expanded="' + (themeMenuOpen ? "true" : "false") + '" aria-haspopup="true">' +
       icon + "</button>" +
       (themeMenuOpen ? '<div class="theme-menu" role="menu" aria-label="Theme">' + menu + "</div>" : "") +
-      "</div></header>"
+      "</div></div></header>"
     );
   }
 
@@ -278,7 +301,7 @@
     let install = "";
     if (!hiddenInstall) {
       install =
-        '<section class="card install">' +
+        '<section class="notes-block">' +
         "<h3>Put Lexicon on your home screen</h3>" +
         "<p>Then it opens like an app, even when you're offline.</p>" +
         (deferredPrompt
@@ -290,38 +313,41 @@
         "</section>";
     }
 
-    const dailyCard = daily
-      ? '<a class="wotd hero-card card-link" href="#/words/' + encodeURIComponent(daily.id) + '">' +
-        '<p class="eyebrow">Word of the day</p>' +
-        '<p class="word">' + escapeHtml(daily.word) + "</p>" +
-        (daily.pronunciation ? '<p class="pron">' + escapeHtml(daily.pronunciation) + "</p>" : "") +
-        (daily.partOfSpeech ? '<div class="meta-row"><span class="pill">' + escapeHtml(daily.partOfSpeech) + "</span></div>" : "") +
-        '<p class="clip">' + escapeHtml(daily.definition) + "</p>" +
-        '<p class="hint">Tap to read more</p></a>'
+    const pronLine = daily
+      ? [daily.pronunciation, daily.partOfSpeech].filter(Boolean).join("  ·  ")
+      : "";
+    const dailyHero = daily
+      ? '<a class="hero" href="#/words/' + encodeURIComponent(daily.id) + '">' +
+        '<p class="kicker">Word of the day</p>' +
+        '<h2 class="word">' + escapeHtml(daily.word) + "</h2>" +
+        (pronLine ? '<p class="pron">' + escapeHtml(pronLine) + "</p>" : "") +
+        (daily.definition ? '<p class="dek">' + escapeHtml(daily.definition) + "</p>" : "") +
+        (daily.etymology ? '<p class="etymology">' + escapeHtml(daily.etymology) + "</p>" : "") +
+        (daily.example ? '<p class="example">“' + escapeHtml(daily.example) + "”</p>" : "") +
+        "</a>"
       : "";
 
     const practiceCopy = due
-      ? due + (due === 1 ? " word is" : " words are") + " ready to practice."
-      : "You're all caught up. You can still practice for fun.";
+      ? due + (due === 1 ? " word is" : " words are") + " ready to practice"
+      : "You're all caught up — practice anyway";
+
+    const others = words.filter(function (word) { return !daily || word.id !== daily.id; });
 
     $app.innerHTML =
-      topbar("Lexicon", words.length + " words in your collection") +
-      '<main class="page"><div class="stack">' +
-      dailyCard +
-      '<a class="action-card card" href="#/practice">' +
-      '<div class="glyph">✦</div><div><h2>Practice</h2><p>' +
-      escapeHtml(practiceCopy) +
-      '</p></div><div class="chev">›</div></a>' +
-      '<a class="action-card card" href="#/words">' +
-      '<div class="glyph pine">Aa</div><div><h2>Browse words</h2><p>Search and open any word.</p></div><div class="chev">›</div></a>' +
+      topbar("Lexicon", "", false, true) +
+      '<main class="page">' +
+      dailyHero +
+      '<p class="practice-line"><a href="#/practice">' + escapeHtml(practiceCopy) + "</a></p>" +
+      '<h2 class="section">Also in the collection</h2>' +
+      (others.length ? tocRows(others) : '<p class="muted">Your other words will show up here.</p>') +
       install +
-      '<section class="card install"><h3>Save a copy</h3>' +
+      '<section class="notes-block"><h3>Save a copy</h3>' +
       "<p>Export your words and practice progress, or bring a saved file back in.</p>" +
       '<div class="btn-row" style="margin-top:12px">' +
       '<button class="btn btn-ghost" data-act="export">Export</button>' +
       '<button class="btn btn-ghost" data-act="import">Import</button></div>' +
       '<input id="import-file" type="file" accept="application/json,.json" hidden>' +
-      "</section></div></main>" +
+      "</section></main>" +
       nav("today");
   }
 
@@ -335,23 +361,13 @@
         .toLowerCase();
       return hay.indexOf(q) !== -1;
     });
-    const items = words
-      .map((word) => {
-        return (
-          '<a class="list-item" href="#/words/' + encodeURIComponent(word.id) + '">' +
-          '<div class="row"><span class="w">' + escapeHtml(word.word) + "</span>" +
-          (word.pronunciation ? '<span class="p">' + escapeHtml(word.pronunciation) + "</span>" : "") +
-          "</div><p class=\"d\">" + escapeHtml(word.definition || "") + "</p></a>"
-        );
-      })
-      .join("");
     $app.innerHTML =
       topbar("Words", "Find any word in your collection") +
       '<main class="page">' +
       '<div class="search-wrap"><span class="search-icon">⌕</span>' +
       '<input type="search" id="word-search" placeholder="Search words" value="' + escapeHtml(query || "") + '" autocomplete="off"></div>' +
       '<p class="count">' + words.length + (words.length === 1 ? " word" : " words") + "</p>" +
-      (items ? '<div class="list">' + items + "</div>" : '<div class="empty"><h2>No matches</h2><p>Try a different word or part of the meaning.</p></div>') +
+      (words.length ? tocRows(words) : '<div class="empty"><h2>No matches</h2><p>Try a different word or part of the meaning.</p></div>') +
       "</main>" +
       nav("words");
 
@@ -373,20 +389,18 @@
       return;
     }
     const userAdded = word.source === "user";
+    const pronLine = [word.pronunciation, word.partOfSpeech].filter(Boolean).join("  ·  ");
     $app.innerHTML =
       topbar("Word", "", true) +
       '<main class="page">' +
-      '<p class="detail-word">' + escapeHtml(word.word) + "</p>" +
-      (word.pronunciation ? '<p class="pron">' + escapeHtml(word.pronunciation) + "</p>" : "") +
-      '<div class="meta-row">' +
-      (word.partOfSpeech ? '<span class="pill">' + escapeHtml(word.partOfSpeech) + "</span>" : "") +
-      (userAdded ? '<span class="pill pine">Added by you</span>' : "") +
-      "</div>" +
-      (word.definition ? '<div class="section"><h3>Meaning</h3><p>' + escapeHtml(word.definition) + "</p></div>" : "") +
-      (word.example ? '<div class="section"><h3>Example</h3><p class="example">“' + escapeHtml(word.example) + "”</p></div>" : "") +
-      (word.etymology ? '<div class="section"><h3>Where it comes from</h3><p>' + escapeHtml(word.etymology) + "</p></div>" : "") +
+      '<p class="kicker">' + (userAdded ? "Added by you" : "From the collection") + "</p>" +
+      '<h2 class="detail-word">' + escapeHtml(word.word) + "</h2>" +
+      (pronLine ? '<p class="pron">' + escapeHtml(pronLine) + "</p>" : "") +
+      (word.definition ? '<p class="dek">' + escapeHtml(word.definition) + "</p>" : "") +
+      (word.etymology ? '<p class="etymology">' + escapeHtml(word.etymology) + "</p>" : "") +
+      (word.example ? '<p class="example">“' + escapeHtml(word.example) + "”</p>" : "") +
       (word.notes ? '<div class="section"><h3>Good to know</h3><p>' + escapeHtml(word.notes) + "</p></div>" : "") +
-      '<div class="stack" style="margin-top:20px">' +
+      '<div class="stack" style="margin-top:28px">' +
       '<button class="btn btn-primary" data-act="practice-one" data-id="' + escapeHtml(word.id) + '">Practice this word</button>' +
       (userAdded
         ? '<a class="btn btn-ghost" href="#/add/' + encodeURIComponent(word.id) + '">Edit this word</a>' +
@@ -419,15 +433,17 @@
       const total = allWords().length;
       $app.innerHTML =
         topbar("Practice", "A quick flip through your words") +
-        '<main class="page"><div class="stack">' +
-        '<section class="card install"><h3>' +
-        (due.length ? due.length + " ready today" : "All caught up") +
-        "</h3><p>" +
+        '<main class="page">' +
+        '<p class="kicker">Today\'s review</p>' +
+        '<h2 class="display-word" style="font-size:2.8rem">' +
+        (due.length ? due.length + " ready" : "All caught up") +
+        "</h2>" +
+        '<p class="dek">' +
         (due.length
           ? "I'll show you the word first. See if you remember the meaning, then check yourself."
           : "Nothing is due right now. You can still run through your collection.") +
         "</p>" +
-        '<div class="btn-row single" style="margin-top:14px">' +
+        '<div class="btn-row single" style="margin-top:8px">' +
         (due.length
           ? '<button class="btn btn-primary" data-act="start-due">Start practice</button>'
           : '<button class="btn btn-primary" data-act="start-all">Practice anyway</button>') +
@@ -435,7 +451,7 @@
         (due.length && total > due.length
           ? '<button class="btn btn-ghost" data-act="start-all" style="margin-top:10px">Practice all ' + total + " words</button>"
           : "") +
-        "</section></div></main>" +
+        "</main>" +
         nav("practice");
       return;
     }
@@ -445,6 +461,7 @@
       $app.innerHTML =
         topbar("Practice", "") +
         '<main class="page"><div class="empty">' +
+        '<p class="kicker">Finished</p>' +
         "<h2>Nice work</h2>" +
         "<p>You got " + practice.done + (practice.done === 1 ? " word" : " words") +
         (practice.again ? ", and marked " + practice.again + " to try again later" : "") +
@@ -466,12 +483,13 @@
       '<p class="progress-line">' + seen + " of " + total + (remaining ? " · " + remaining + " left" : "") + "</p>" +
       '<button class="flash-card" data-act="flip" aria-label="Flip card">' +
       '<p class="flash-word">' + escapeHtml(word.word) + "</p>" +
-      (word.pronunciation ? '<p class="pron">' + escapeHtml(word.pronunciation) + "</p>" : "") +
-      (word.partOfSpeech ? '<div class="meta-row" style="justify-content:center"><span class="pill">' + escapeHtml(word.partOfSpeech) + "</span></div>" : "") +
+      ((word.pronunciation || word.partOfSpeech)
+        ? '<p class="pron">' + escapeHtml([word.pronunciation, word.partOfSpeech].filter(Boolean).join("  ·  ")) + "</p>"
+        : "") +
       (practice.flipped
-        ? '<p class="meaning">' + escapeHtml(word.definition || "") + "</p>" +
-          (word.example ? '<p class="example" style="margin-top:16px;text-align:left">“' + escapeHtml(word.example) + "”</p>" : "")
-        : '<p class="tap-hint">Tap the card to see the meaning</p>') +
+        ? '<p class="meaning dek">' + escapeHtml(word.definition || "") + "</p>" +
+          (word.example ? '<p class="example">“' + escapeHtml(word.example) + "”</p>" : "")
+        : '<p class="tap-hint">Tap to see the meaning</p>') +
       "</button>" +
       (practice.flipped
         ? '<div class="btn-row"><button class="btn btn-again" data-act="again">Again</button>' +
